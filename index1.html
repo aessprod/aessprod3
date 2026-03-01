@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AESSPROD — Система роста для брендов</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #080808;
+  --white: #f5f0e8;
+  --cream: #e8e0cc;
+  --accent: #c8ff00;
+  --accent2: #00ffa3;
+  --muted: #6b6b6b;
+  --card-bg: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease;
+  mix-blend-mode: difference;
+}
+
+.cursor-follower {
+  width: 40px; height: 40px;
+  border: 1px solid rgba(200,255,0,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  background: rgba(8,8,8,0.7);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--accent);
+}
+
+.nav-links {
+  display: flex; gap: 40px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover { color: var(--white); }
+
+.nav-cta {
+  padding: 10px 24px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  transition: all 0.3s;
+  border-radius: 2px;
+}
+
+.nav-cta:hover {
+  background: var(--accent);
+  color: var(--black);
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 140px 60px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Syne', sans-serif;
+  font-size: 28vw;
+  font-weight: 800;
+  color: rgba(255,255,255,0.02);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: -2vw;
+  user-select: none;
+}
+
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(200,255,0,0.06) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+  animation: pulseGlow 6s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  from { opacity: 0.5; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+.hero-tag {
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 30px;
+  opacity: 0;
+  animation: slideUp 0.8s 0.2s forwards;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 8vw, 120px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -3px;
+  max-width: 900px;
+  opacity: 0;
+  animation: slideUp 0.9s 0.4s forwards;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+}
+
+.hero-sub {
+  max-width: 600px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+  margin-top: 30px;
+  opacity: 0;
+  animation: slideUp 1s 0.6s forwards;
+}
+
+.hero-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 60px;
+  opacity: 0;
+  animation: slideUp 1s 0.8s forwards;
+}
+
+.hero-stats {
+  display: flex; gap: 60px;
+}
+
+.hero-stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.hero-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.hero-cta {
+  display: flex; gap: 16px; align-items: center;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* BUTTONS */
+.btn-primary {
+  padding: 16px 36px;
+  background: var(--accent);
+  color: var(--black);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.1);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s;
+}
+
+.btn-primary:hover::after { transform: scaleX(1); transform-origin: left; }
+.btn-primary:hover { box-shadow: 0 0 40px rgba(200,255,0,0.4); transform: translateY(-2px); }
+
+.btn-outline {
+  padding: 16px 36px;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white);
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.3s;
+}
+
+.btn-outline:hover {
+  border-color: var(--white);
+  background: rgba(255,255,255,0.05);
+}
+
+/* SECTION SHARED */
+section {
+  padding: 120px 60px;
+}
+
+.section-label {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-label::before {
+  content: '';
+  display: inline-block;
+  width: 30px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(38px, 5vw, 72px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 60px;
+}
+
+/* UTP SECTION */
+.utp-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.utp-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.utp-item {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  transition: all 0.3s;
+}
+
+.utp-item:hover .utp-num { color: var(--accent); }
+
+.utp-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 30px;
+  transition: color 0.3s;
+}
+
+.utp-content h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.utp-content p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* WHAT I DO */
+.what-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-top: 60px;
+}
+
+.what-card {
+  background: var(--black);
+  padding: 40px 36px;
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+
+.what-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+
+.what-card:hover::before { transform: scaleX(1); }
+
+.what-card:hover {
+  background: rgba(200,255,0,0.02);
+}
+
+.what-icon {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.what-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.what-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.what-tag {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 5px 14px;
+  background: rgba(200,255,0,0.08);
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+/* CASES */
+.cases-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 60px;
+}
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.case-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+}
+
+.case-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.case-card:hover::before { opacity: 1; }
+
+.case-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(200,255,0,0.2);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.case-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.case-tag::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.case-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+
+.case-card p {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+
+.case-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.case-metric-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.case-metric-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.case-num-bg {
+  position: absolute;
+  bottom: -20px; right: -10px;
+  font-family: 'Syne', sans-serif;
+  font-size: 160px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.02);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* SERVICES */
+.services-intro {
+  max-width: 600px;
+  margin-bottom: 60px;
+}
+
+.services-intro p {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 20px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.service-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 36px;
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+  background: var(--card-bg);
+}
+
+.service-card:hover {
+  border-color: rgba(200,255,0,0.3);
+  background: rgba(200,255,0,0.02);
+  transform: translateY(-4px);
+}
+
+.service-price {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin: 12px 0 4px;
+  color: var(--white);
+}
+
+.service-time {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+
+.service-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.service-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.service-list li {
+  font-size: 13px;
+  color: #888;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.service-list li::before {
+  content: '→';
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.service-conv {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--accent2);
+  text-transform: uppercase;
+}
+
+.service-order {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 12px;
+  border: 1px solid rgba(200,255,0,0.3);
+  color: var(--accent);
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  margin-top: 20px;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.service-order:hover {
+  background: var(--accent);
+  color: var(--black);
+  border-color: var(--accent);
+}
+
+.service-card.featured {
+  background: rgba(200,255,0,0.05);
+  border-color: rgba(200,255,0,0.3);
+}
+
+.service-card.featured .service-order {
+  background: var(--accent);
+  color: var(--black);
+}
+
+.featured-badge {
+  position: absolute;
+  top: 20px; right: 20px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--accent);
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+/* PROCESS */
+.process-section {
+  background: rgba(255,255,255,0.01);
+}
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 60px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.process-step {
+  padding: 40px 32px;
+  border-right: 1px solid var(--border);
+  position: relative;
+  transition: background 0.3s;
+}
+
+.process-step:last-child { border-right: none; }
+.process-step:hover { background: rgba(200,255,0,0.02); }
+
+.process-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  color: rgba(200,255,0,0.12);
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.process-step h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.process-step p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* CTA SECTION */
+.cta-section {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.cta-box {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.cta-section::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, rgba(200,255,0,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-section h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(42px, 6vw, 80px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+}
+
+.cta-section h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.cta-section p {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+}
+
+.cta-checks {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.cta-check {
+  font-size: 14px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cta-check::before {
+  content: '✓';
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* FOOTER */
+footer {
+  padding: 40px 60px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: var(--accent);
+}
+
+.footer-links {
+  display: flex; gap: 30px;
+  list-style: none;
+}
+
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.3s;
+}
+
+.footer-links a:hover { color: var(--white); }
+
+.footer-copy {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* MOBILE */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  section { padding: 80px 24px; }
+  .hero { padding: 120px 24px 60px; }
+  .hero-bottom { flex-direction: column; align-items: flex-start; gap: 40px; }
+  .hero-stats { gap: 30px; }
+  .utp-section { grid-template-columns: 1fr; gap: 40px; }
+  .what-grid { grid-template-columns: 1fr; }
+  .cases-grid { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .process-grid { grid-template-columns: 1fr 1fr; }
+  .process-step { border-right: none; border-bottom: 1px solid var(--border); }
+  .cta-checks { flex-direction: column; align-items: center; gap: 16px; }
+  footer { flex-direction: column; gap: 20px; text-align: center; }
+  .divider { margin: 0 24px; }
+  .cases-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .case-metrics { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AESSPROD</div>
+  <ul class="nav-links">
+    <li><a href="#what">Что делаю</a></li>
+    <li><a href="#cases">Кейсы</a></li>
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#process">Процесс</a></li>
+  </ul>
+  <a href="https://t.me/matvey_dmitrievych" class="nav-cta">Обсудить проект</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">AESS</div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-tag">Система роста для брендов и экспертов</div>
+
+  <h1>
+    Не «просто сайт».<br>
+    Не «просто контент».<br>
+    <em>Система,</em> которая<br>продаёт.
+  </h1>
+
+  <p class="hero-sub">
+    Выстраиваю управляемую модель роста: продюсирую соцсети, создаю стратегию контента, упаковываю позиционирование и строю воронки, которые превращают охваты в реальные деньги.
+  </p>
+
+  <div class="hero-bottom">
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">×4</div>
+        <div class="hero-stat-label">рост продаж у клиентов</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">500+</div>
+        <div class="hero-stat-label">клиентов за месяц</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">40%</div>
+        <div class="hero-stat-label">конверсия воронок</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#cases" class="btn-primary">Смотреть кейсы</a>
+      <a href="https://t.me/matvey_dmitrievych" class="btn-outline">Связаться</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT I DO -->
+<section id="what">
+  <div class="section-label">Что я делаю</div>
+  <h2 class="section-title">Нахожу, где теряются клиенты.<br>Устраняю это.</h2>
+
+  <div class="what-grid">
+    <div class="what-card">
+      <div class="what-icon">◈</div>
+      <h3>Стратегия роста</h3>
+      <p>Анализирую бренд, нахожу точки потери клиентов, выстраиваю логику продаж от первого касания до оплаты.</p>
+      <span class="what-tag">Стратегия</span>
+    </div>
+    <div class="what-card">
+      <div class="what-icon">◉</div>
+      <h3>Продюсирование соцсетей</h3>
+      <p>Управляю контентом системно: не хаотичные посты, а прогревающая цепочка, которая ведёт к покупке.</p>
+      <span class="what-tag">Контент</span>
+    </div>
+    <div class="what-card">
+      <div class="what-icon">◇</div>
+      <h3>Упаковка позиционирования</h3>
+      <p>Формирую образ бренда, который понятен с первой секунды и создаёт доверие до разговора с вами.</p>
+      <span class="what-tag">Бренд</span>
+    </div>
+    <div class="what-card">
+      <div class="what-icon">⬡</div>
+      <h3>Сайты с воронками</h3>
+      <p>Создаю не просто красивые страницы — системы захвата внимания и конвертации в заявки и продажи.</p>
+      <span class="what-tag">Сайты</span>
+    </div>
+    <div class="what-card">
+      <div class="what-icon">◎</div>
+      <h3>Автоматизация продаж</h3>
+      <p>Telegram-боты, мини-приложения и воронки, которые работают 24/7 без вашего участия.</p>
+      <span class="what-tag">Автоматизация</span>
+    </div>
+    <div class="what-card">
+      <div class="what-icon">▣</div>
+      <h3>Полный запуск бренда</h3>
+      <p>От нуля до работающей системы: позиционирование, сайт, контент, воронка, автоматизация — в одних руках.</p>
+      <span class="what-tag">Запуск</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT / UTP -->
+<section>
+  <div class="utp-section">
+    <div>
+      <div class="section-label">Об авторе</div>
+      <h2 class="section-title">Матвей.<br>15 лет.<br>Уже делает результат.</h2>
+      <p style="color:var(--muted);font-size:16px;line-height:1.7;margin-top:24px;">
+        Продюсер, Fullstack-разработчик и стратег роста для брендов. Строю экосистемы, где каждый элемент — сайт, контент, бот, воронка — работает в связке и ведёт к одной цели: больше клиентов и продаж.
+      </p>
+      <a href="https://t.me/matvey_dmitrievych" class="btn-primary" style="margin-top:36px;">Познакомиться</a>
+    </div>
+    <div class="utp-right">
+      <div class="utp-item">
+        <div class="utp-num">01</div>
+        <div class="utp-content">
+          <h4>Системный подход</h4>
+          <p>Не отдельные задачи, а цельная логика. Каждый инструмент встроен в общую модель роста.</p>
+        </div>
+      </div>
+      <div class="utp-item">
+        <div class="utp-num">02</div>
+        <div class="utp-content">
+          <h4>Фиксированная цена</h4>
+          <p>Никаких скрытых доплат. Договорились — сделал. Цена не меняется в процессе.</p>
+        </div>
+      </div>
+      <div class="utp-item">
+        <div class="utp-num">03</div>
+        <div class="utp-content">
+          <h4>Быстрый старт</h4>
+          <p>Большинство проектов запускаю за 1–3 дня. Без затянутых согласований и бюрократии.</p>
+        </div>
+      </div>
+      <div class="utp-item">
+        <div class="utp-num">04</div>
+        <div class="utp-content">
+          <h4>Поддержка после запуска</h4>
+          <p>Не бросаю после сдачи. Бесплатная поддержка 24/7 и приоритетная помощь в течение 90 дней.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CASES -->
+<section id="cases">
+  <div class="cases-header">
+    <div>
+      <div class="section-label">Кейсы</div>
+      <h2 class="section-title">Реальные результаты<br>реальных клиентов</h2>
+    </div>
+    <p style="max-width:300px;color:var(--muted);font-size:15px;line-height:1.6;">Не обещания. Цифры, которые уже случились.</p>
+  </div>
+
+  <div class="cases-grid">
+
+    <div class="case-card">
+      <div class="case-num-bg">01</div>
+      <div class="case-tag">Кейс #1 — Рост продаж</div>
+      <h3>Увеличили продажи<br>в 4 раза за 2 месяца</h3>
+      <p>
+        Клиент — эксперт в нише брендов. Был хаотичный контент, нет чёткого позиционирования и понятной воронки. Нашёл точки потери клиентов, переупаковал бренд, выстроил прогревающий контент и запустил продающий сайт с автоматической воронкой в Telegram.
+      </p>
+      <div class="case-metrics">
+        <div>
+          <div class="case-metric-num">×4</div>
+          <div class="case-metric-label">рост продаж относительно старта</div>
+        </div>
+        <div>
+          <div class="case-metric-num">2 мес</div>
+          <div class="case-metric-label">срок достижения результата</div>
+        </div>
+        <div>
+          <div class="case-metric-num">40%</div>
+          <div class="case-metric-label">конверсия воронки</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-num-bg">02</div>
+      <div class="case-tag">Кейс #2 — Привлечение клиентов</div>
+      <h3>500+ клиентов за месяц<br>и рост продаж на 40%</h3>
+      <p>
+        Клиент — малый бизнес с Telegram-каналом, который не работал как инструмент продаж. Провёл полную стратегическую упаковку канала, настроил систему привлечения подписчиков, выстроил контентную воронку. Результат — живая активная аудитория и стабильный поток заявок каждый месяц.
+      </p>
+      <div class="case-metrics">
+        <div>
+          <div class="case-metric-num">500+</div>
+          <div class="case-metric-label">новых клиентов за 30 дней</div>
+        </div>
+        <div>
+          <div class="case-metric-num">+40%</div>
+          <div class="case-metric-label">рост выручки за период</div>
+        </div>
+        <div>
+          <div class="case-metric-num">30 дн</div>
+          <div class="case-metric-label">время до результата</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-intro">
+    <div class="section-label">Услуги и цены</div>
+    <h2 class="section-title">Что и сколько</h2>
+    <p>Выбирайте отдельные инструменты или комплексное решение. Фиксированная стоимость, никаких сюрпризов.</p>
+  </div>
+
+  <div class="services-grid">
+
+    <div class="service-card">
+      <h3>Web-Site</h3>
+      <p>Современный сайт, который работает на всех устройствах и конвертирует посетителей в заявки.</p>
+      <div class="service-price">от 14 000₽</div>
+      <div class="service-time">Срок: 1–3 дня</div>
+      <ul class="service-list">
+        <li>Landing pages с высокой конверсией</li>
+        <li>Корпоративные сайты и порталы</li>
+        <li>Интернет-магазины под ключ</li>
+        <li>Адаптивный дизайн</li>
+      </ul>
+      <div class="service-conv">Конверсия до 30–40%</div>
+      <a href="https://t.me/matvey_dmitrievych" class="service-order">Заказать →</a>
+    </div>
+
+    <div class="service-card">
+      <h3>Telegram Mini Apps</h3>
+      <p>Мини-приложения для Telegram с платёжной интеграцией, базой данных и современным интерфейсом.</p>
+      <div class="service-price">от 16 000₽</div>
+      <div class="service-time">Срок: 1–3 дня</div>
+      <ul class="service-list">
+        <li>Интеграция с Telegram Bot API</li>
+        <li>Платёжные системы и базы данных</li>
+        <li>Современный UI/UX дизайн</li>
+      </ul>
+      <div class="service-conv">Конверсия до 30%</div>
+      <a href="https://t.me/matvey_dmitrievych" class="service-order">Заказать →</a>
+    </div>
+
+    <div class="service-card">
+      <h3>Дизайн сайта</h3>
+      <p>Профессиональный UI/UX дизайн под ваш бренд — уникальный, конверсионный, трендовый.</p>
+      <div class="service-price">от 6 000₽</div>
+      <div class="service-time">Срок: индивидуально</div>
+      <ul class="service-list">
+        <li>Уникальный дизайн под бренд</li>
+        <li>Адаптивная вёрстка</li>
+        <li>Современные тренды и практики</li>
+      </ul>
+      <div class="service-conv">Конверсия до 40%</div>
+      <a href="https://t.me/matvey_dmitrievych" class="service-order">Заказать →</a>
+    </div>
+
+    <div class="service-card">
+      <h3>Telegram-Bot</h3>
+      <p>Бот, который автоматизирует продажи, прогревает клиентов и обрабатывает заявки 24/7.</p>
+      <div class="service-price">от 10 000₽</div>
+      <div class="service-time">Срок: индивидуально</div>
+      <ul class="service-list">
+        <li>Уникальная структура под ваш бренд</li>
+        <li>Повышение потока клиентов</li>
+        <li>Полная воронка под ваши задачи</li>
+      </ul>
+      <div class="service-conv">Конверсия до 30–40%</div>
+      <a href="https://t.me/matvey_dmitrievych" class="service-order">Заказать →</a>
+    </div>
+
+    <div class="service-card">
+      <h3>Сайт + Дизайн</h3>
+      <p>Сайт с уникальным дизайном под ваш бренд — единое решение без переплат за отдельные части.</p>
+      <div class="service-price">от 20 000₽</div>
+      <div class="service-time">Срок: индивидуально</div>
+      <ul class="service-list">
+        <li>Единая экосистема для бизнеса</li>
+        <li>Интеграция всех каналов продаж</li>
+        <li>Приоритетная поддержка 90 дней</li>
+      </ul>
+      <div class="service-conv">Конверсия до 40%</div>
+      <a href="https://t.me/matvey_dmitrievych" class="service-order">Заказать →</a>
+    </div>
+
+    <div class="service-card featured">
+      <div class="featured-badge">Популярное</div>
+      <h3>Полный запуск бренда</h3>
+      <p>Сайт + воронка продаж + позиционирование. Всё, что нужно для системного роста с первого дня.</p>
+      <div class="service-price">от 30 000₽</div>
+      <div class="service-time">Срок: 2–3 дня</div>
+      <ul class="service-list">
+        <li>Структура воронки под ваш бренд</li>
+        <li>Построение полного плана роста</li>
+        <li>Сильная точка входа для клиентов</li>
+        <li>Повышение потока клиентов и продаж</li>
+      </ul>
+      <div class="service-conv">Конверсия до 40–50%</div>
+      <a href="https://t.me/matvey_dmitrievych" class="service-order">Заказать →</a>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROCESS -->
+<section id="process" class="process-section">
+  <div class="section-label">Как я работаю</div>
+  <h2 class="section-title">4 шага от знакомства<br>до результата</h2>
+
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="process-num">01</div>
+      <h4>Диагностика</h4>
+      <p>Анализирую ваш бренд, аудиторию, конкурентов. Нахожу точки потери клиентов и зоны для роста.</p>
+    </div>
+    <div class="process-step">
+      <div class="process-num">02</div>
+      <h4>Стратегия</h4>
+      <p>Разрабатываю план: какие инструменты нужны, как они связаны, и что приведёт к результату быстрее всего.</p>
+    </div>
+    <div class="process-step">
+      <div class="process-num">03</div>
+      <h4>Запуск</h4>
+      <p>Реализую всё в согласованные сроки. Сайт, воронка, контент, автоматизация — в связке, не по-отдельности.</p>
+    </div>
+    <div class="process-step">
+      <div class="process-num">04</div>
+      <h4>Рост</h4>
+      <p>Поддерживаю систему после запуска, слежу за метриками и помогаю масштабировать результат.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box">
+    <div class="section-label" style="justify-content:center;">Давайте начнём</div>
+    <h2>Готовы расти <em>по-настоящему?</em></h2>
+    <p>Расскажите о вашем проекте — и я покажу, как выстроить систему, которая приводит клиентов и превращает охваты в деньги.</p>
+    <div class="cta-checks">
+      <div class="cta-check">Бесплатная консультация</div>
+      <div class="cta-check">Анализ вашего бренда</div>
+      <div class="cta-check">Готовый план за 24 часа</div>
+    </div>
+    <a href="https://t.me/matvey_dmitrievych" class="btn-primary" style="font-size:16px;padding:20px 50px;">Написать в Telegram</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AESSPROD</div>
+  <ul class="footer-links">
+    <li><a href="#what">Услуги</a></li>
+    <li><a href="#cases">Кейсы</a></li>
+    <li><a href="https://t.me/matvey_dmitrievych">Telegram</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 AESSPROD / Матвей</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursorFollower');
+let mx = 0, my = 0, fx = 0, fy = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 6 + 'px';
+  cursor.style.top = my - 6 + 'px';
+});
+
+function animateCursor() {
+  fx += (mx - fx) * 0.1;
+  fy += (my - fy) * 0.1;
+  follower.style.left = fx - 20 + 'px';
+  follower.style.top = fy - 20 + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .what-card, .service-card, .case-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'scale(1.5)';
+    follower.style.transform = 'scale(1.5)';
+    follower.style.borderColor = 'rgba(200,255,0,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'scale(1)';
+    follower.style.transform = 'scale(1)';
+    follower.style.borderColor = 'rgba(200,255,0,0.4)';
+  });
+});
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.what-card, .case-card, .service-card, .process-step, .utp-item').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(30px)';
+  el.style.transition = `opacity 0.6s ${i * 0.05}s ease, transform 0.6s ${i * 0.05}s ease`;
+  observer.observe(el);
+});
+
+// COUNTER ANIMATION
+function animateCounter(el, target, suffix='') {
+  let start = 0;
+  const duration = 1500;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(eased * target);
+    el.textContent = (suffix === '×' ? '×' : '') + current + (suffix !== '×' ? suffix : '');
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const statObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const nums = entry.target.querySelectorAll('.hero-stat-num');
+      nums.forEach(num => {
+        const text = num.textContent;
+        if (text.includes('×')) animateCounter(num, 4, '×');
+        else if (text.includes('+')) animateCounter(num, 500, '+');
+        else if (text.includes('%')) animateCounter(num, 40, '%');
+      });
+      statObs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+const heroStats = document.querySelector('.hero-stats');
+if (heroStats) statObs.observe(heroStats);
+</script>
+
+</body>
+</html>
